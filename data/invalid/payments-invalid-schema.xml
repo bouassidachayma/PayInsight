@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<paymentSystem>
+
+    <!-- ================= CUSTOMERS ================= -->
+    <customers>
+        <customer id="C001">
+            <name>Ahmed Ben Ali</name>
+            <email>ahmed@example.com</email>
+            <country>Tunisia</country>
+        </customer>
+        <customer id="C002">
+            <name>Sarah Mansour</name>
+            <email>sarah@example.com</email>
+            <country>Tunisia</country>
+        </customer>
+        <customer id="C003">
+            <name>Youssef Trabelsi</name>
+            <email>youssef@example.com</email>
+            <country>Tunisia</country>
+        </customer>
+        <customer id="C004">
+            <name>Amira Chaabane</name>
+            <email>amira@example.com</email>
+            <country>Tunisia</country>
+        </customer>
+    </customers>
+
+    <!-- ================= MERCHANTS ================= -->
+    <merchants>
+        <merchant id="M001">
+            <name>TechStore</name>
+            <category>Electronics</category>
+            <country>Tunisia</country>
+        </merchant>
+        <merchant id="M002">
+            <name>FashionShop</name>
+            <category>Clothing</category>
+            <country>Tunisia</country>
+        </merchant>
+        <merchant id="M003">
+            <name>FreshMarket</name>
+            <category>Groceries</category>
+            <country>Tunisia</country>
+        </merchant>
+    </merchants>
+
+    <!-- ================= TERMINALS ================= -->
+    <terminals>
+        <terminal id="T001">
+            <merchantId>M001</merchantId>
+            <type>POS</type>
+            <location>Sfax</location>
+            <status>active</status>
+        </terminal>
+        <terminal id="T002">
+            <merchantId>M002</merchantId>
+            <type>POS</type>
+            <location>Tunis</location>
+            <status>inactive</status>
+        </terminal>
+        <terminal id="T003">
+            <merchantId>M001</merchantId>
+            <type>ATM</type>
+            <location>Sfax</location>
+            <status>active</status>
+        </terminal>
+        <terminal id="T004">
+            <merchantId>M002</merchantId>
+            <type>POS</type>
+            <location>Tunis</location>
+            <status>active</status>
+        </terminal>
+        <terminal id="T005">
+            <merchantId>M003</merchantId>
+            <type>POS</type>
+            <location>Sousse</location>
+            <status>active</status>
+        </terminal>
+        <terminal id="T006">
+            <merchantId>M003</merchantId>
+            <type>ATM</type>
+            <location>Sousse</location>
+            <status>active</status>
+        </terminal>
+    </terminals>
+
+    <!-- ================= TRANSACTIONS ================= -->
+    <transactions>
+
+        <!-- TX001: ONLINE / BANK_CARD / PURCHASE -->
+        <transaction id="TX001">
+            <customerId>C001</customerId>
+            <merchantId>M001</merchantId>
+            <channel>ONLINE</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <amount currency="TND">250.00</amount>
+            <date>2026-10-08</date>
+            <status>approved</status>
+        </transaction>
+
+        <!-- TX002: CASH / BANK_CARD / PURCHASE -->
+        <transaction id="TX002">
+            <customerId>C002</customerId>
+            <merchantId>M002</merchantId>
+            <channel>CASH</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <terminalId>T004</terminalId>
+            <amount currency="TND">-120.00</amount>
+            <date>2026-10-09</date>
+            <status>declined</status>
+            <errorCode>51</errorCode>
+        </transaction>
+
+        <!-- TX003: MOBILE / DIGITAL_WALLET / PURCHASE -->
+        <transaction id="TX003">
+            <customerId>C001</customerId>
+            <merchantId>M001</merchantId>
+            <channel>MOBILE</channel>
+            <paymentMethod>DIGITAL_WALLET</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <amount currency="TND">75.50</amount>
+            <date>2026-10-10</date>
+            <status>approved</status>
+        </transaction>
+
+        <!-- TX004: ATM / BANK_CARD / WITHDRAWAL -->
+        <transaction id="TX004">
+            <customerId>C002</customerId>
+            <merchantId>M001</merchantId>
+            <channel>ATM</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>WITHDRAWAL</transactionType>
+            <terminalId>T003</terminalId>
+            <amount currency="TND">200.00</amount>
+            <date>2026-10-11</date>
+            <status>approved</status>
+        </transaction>
+
+        <!-- TX005: ONLINE / BANK_TRANSFER / TRANSFER -->
+        <transaction id="TX005">
+            <customerId>C001</customerId>
+            <merchantId>M002</merchantId>
+            <channel>ONLINE</channel>
+            <paymentMethod>BANK_TRANSFER</paymentMethod>
+            <transactionType>TRANSFER</transactionType>
+            <amount currency="TND">500.00</amount>
+            <date>2026-10-12</date>
+            <status>pending</status>
+        </transaction>
+
+        <!-- TX006: POS / BANK_CARD / PURCHASE -->
+        <transaction id="TX006">
+            <customerId>C003</customerId>
+            <merchantId>M003</merchantId>
+            <channel>POS</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <terminalId>T005</terminalId>
+            <amount currency="TND">89.90</amount>
+            <date>2026-11-02</date>
+            <status>approved</status>
+        </transaction>
+
+        <!-- TX007: ATM / BANK_CARD / WITHDRAWAL -->
+        <transaction id="TX007">
+            <customerId>C003</customerId>
+            <merchantId>M003</merchantId>
+            <channel>ATM</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>WITHDRAWAL</transactionType>
+            <terminalId>T006</terminalId>
+            <amount currency="TND">300.00</amount>
+            <date>2026-11-03</date>
+            <status>declined</status>
+            <errorCode>55</errorCode>
+        </transaction>
+
+        <!-- TX008: ONLINE / BANK_CARD / PURCHASE -->
+        <transaction id="TX008">
+            <customerId>C004</customerId>
+            <merchantId>M001</merchantId>
+            <channel>ONLINE</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <amount currency="TND">1200.00</amount>
+            <date>2026-11-05</date>
+            <status>declined</status>
+            <errorCode>05</errorCode>
+        </transaction>
+
+        <!-- TX009: MOBILE / DIGITAL_WALLET / PURCHASE -->
+        <transaction id="TX009">
+            <customerId>C004</customerId>
+            <merchantId>M002</merchantId>
+            <channel>MOBILE</channel>
+            <paymentMethod>DIGITAL_WALLET</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <amount currency="TND">45.00</amount>
+            <date>2026-11-08</date>
+            <status>approved</status>
+        </transaction>
+
+        <!-- TX010: POS / DIGITAL_WALLET / PURCHASE -->
+        <transaction id="TX010">
+            <customerId>C002</customerId>
+            <merchantId>M003</merchantId>
+            <channel>POS</channel>
+            <paymentMethod>DIGITAL_WALLET</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <terminalId>T005</terminalId>
+            <amount currency="TND">33.25</amount>
+            <date>2026-11-12</date>
+            <status>approved</status>
+        </transaction>
+
+        <!-- TX011: POS / BANK_CARD / PURCHASE -->
+        <transaction id="TX011">
+            <customerId>C001</customerId>
+            <merchantId>M001</merchantId>
+            <channel>POS</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <terminalId>T001</terminalId>
+            <amount currency="TND">640.00</amount>
+            <date>2026-11-15</date>
+            <status>declined</status>
+            <errorCode>96</errorCode>
+        </transaction>
+
+        <!-- TX012: ONLINE / BANK_TRANSFER / TRANSFER -->
+        <transaction id="TX012">
+            <customerId>C003</customerId>
+            <merchantId>M002</merchantId>
+            <channel>ONLINE</channel>
+            <paymentMethod>BANK_TRANSFER</paymentMethod>
+            <transactionType>TRANSFER</transactionType>
+            <amount currency="TND">150.00</amount>
+            <date>2026-11-20</date>
+            <status>approved</status>
+        </transaction>
+
+        <!-- TX013: ATM / BANK_CARD / WITHDRAWAL -->
+        <transaction id="TX013">
+            <customerId>C004</customerId>
+            <merchantId>M003</merchantId>
+            <channel>ATM</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>WITHDRAWAL</transactionType>
+            <terminalId>T006</terminalId>
+            <amount currency="TND">100.00</amount>
+            <date>2026-11-25</date>
+            <status>declined</status>
+            <errorCode>91</errorCode>
+        </transaction>
+
+        <!-- TX014: MOBILE / DIGITAL_WALLET / PURCHASE -->
+        <transaction id="TX014">
+            <customerId>C002</customerId>
+            <merchantId>M001</merchantId>
+            <channel>MOBILE</channel>
+            <paymentMethod>DIGITAL_WALLET</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <amount currency="TND">18.00</amount>
+            <date>2026-11-28</date>
+            <status>pending</status>
+        </transaction>
+    </transactions>
+
+    <!-- ================= ERROR CODES ================= -->
+    <errorCodes>
+        <error code="05">
+            <description>Transaction declined by issuer</description>
+            <severity>medium</severity>
+        </error>
+        <error code="51">
+            <description>Insufficient funds</description>
+            <severity>medium</severity>
+        </error>
+        <error code="55">
+            <description>Incorrect PIN</description>
+            <severity>low</severity>
+        </error>
+        <error code="91">
+            <description>Issuer or switch inoperative</description>
+            <severity>high</severity>
+        </error>
+        <error code="96">
+            <description>System malfunction</description>
+            <severity>high</severity>
+        </error>
+    </errorCodes>
+
+</paymentSystem>

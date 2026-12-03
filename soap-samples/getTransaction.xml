@@ -1,0 +1,10 @@
+<!-- POST http://localhost:8086/PayInsight/PaymentService   (Content-Type: text/xml)
+     SoapUI generates equivalent requests automatically when you import the WSDL: ...PaymentService?wsdl -->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:pay="http://payinsight.com/payment">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <pay:getTransaction>
+         <transactionId>TX001</transactionId>
+      </pay:getTransaction>
+   </soapenv:Body>
+</soapenv:Envelope>

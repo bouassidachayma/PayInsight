@@ -1,155 +1,243 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 
-    <!-- Customer definition -->
+    <!-- ================= SIMPLE TYPES ================= -->
+
+    <!-- Payment channels -->
+    <xs:simpleType name="ChannelType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="ONLINE"/>
+            <xs:enumeration value="MOBILE"/>
+            <xs:enumeration value="ATM"/>
+            <xs:enumeration value="POS"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Payment methods -->
+    <xs:simpleType name="PaymentMethodType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="BANK_CARD"/>
+            <xs:enumeration value="DIGITAL_WALLET"/>
+            <xs:enumeration value="BANK_TRANSFER"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Transaction types -->
+    <xs:simpleType name="TransactionTypeValue">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PURCHASE"/>
+            <xs:enumeration value="WITHDRAWAL"/>
+            <xs:enumeration value="TRANSFER"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Transaction status -->
+    <xs:simpleType name="TransactionStatusType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="approved"/>
+            <xs:enumeration value="declined"/>
+            <xs:enumeration value="pending"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Terminal type / status -->
+    <xs:simpleType name="TerminalTypeValue">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="POS"/>
+            <xs:enumeration value="ATM"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="TerminalStatusType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="active"/>
+            <xs:enumeration value="inactive"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Error severity -->
+    <xs:simpleType name="SeverityType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="low"/>
+            <xs:enumeration value="medium"/>
+            <xs:enumeration value="high"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Positive monetary amount, at most 2 decimals -->
+    <xs:simpleType name="PositiveAmountType">
+        <xs:restriction base="xs:decimal">
+            <xs:minExclusive value="0"/>
+            <xs:totalDigits value="12"/>
+            <xs:fractionDigits value="2"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="CurrencyType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="TND"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Non-empty text -->
+    <xs:simpleType name="NonEmptyText">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="100"/>
+            <xs:whiteSpace value="collapse"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="EmailType">
+        <xs:restriction base="xs:string">
+            <xs:maxLength value="150"/>
+            <xs:pattern value="[^@\s]+@[^@\s]+\.[^@\s]+"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Typed identifiers: an ID prefix per entity, and matching reference types.
+         IDREF alone would accept a customerId that points to a merchant;
+         the pattern forces each reference to target the right kind of entity. -->
+    <xs:simpleType name="CustomerIdType">
+        <xs:restriction base="xs:ID"><xs:pattern value="C[0-9]{3,}"/></xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="CustomerRefType">
+        <xs:restriction base="xs:IDREF"><xs:pattern value="C[0-9]{3,}"/></xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="MerchantIdType">
+        <xs:restriction base="xs:ID"><xs:pattern value="M[0-9]{3,}"/></xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="MerchantRefType">
+        <xs:restriction base="xs:IDREF"><xs:pattern value="M[0-9]{3,}"/></xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="TerminalIdType">
+        <xs:restriction base="xs:ID"><xs:pattern value="T[0-9]{3,}"/></xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="TerminalRefType">
+        <xs:restriction base="xs:IDREF"><xs:pattern value="T[0-9]{3,}"/></xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="TransactionIdType">
+        <xs:restriction base="xs:ID"><xs:pattern value="TX[0-9]{3,}"/></xs:restriction>
+    </xs:simpleType>
+
+    <!-- Error codes are not valid XML IDs ("05"), so they are checked with xs:key / xs:keyref below -->
+    <xs:simpleType name="ErrorCodeType">
+        <xs:restriction base="xs:string"><xs:pattern value="[0-9]{2}"/></xs:restriction>
+    </xs:simpleType>
+
+    <!-- ================= COMPLEX TYPES ================= -->
+
     <xs:complexType name="CustomerType">
         <xs:sequence>
-            <xs:element name="name" type="xs:string"/>
-            <xs:element name="email" type="xs:string"/>
-            <xs:element name="country" type="xs:string"/>
+            <xs:element name="name"    type="NonEmptyText"/>
+            <xs:element name="email"   type="EmailType"/>
+            <xs:element name="country" type="NonEmptyText"/>
         </xs:sequence>
-        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="id" type="CustomerIdType" use="required"/>
     </xs:complexType>
 
-    <!-- Merchant definition -->
     <xs:complexType name="MerchantType">
         <xs:sequence>
-            <xs:element name="name" type="xs:string"/>
-            <xs:element name="category" type="xs:string"/>
-            <xs:element name="country" type="xs:string"/>
+            <xs:element name="name"     type="NonEmptyText"/>
+            <xs:element name="category" type="NonEmptyText"/>
+            <xs:element name="country"  type="NonEmptyText"/>
         </xs:sequence>
-        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="id" type="MerchantIdType" use="required"/>
     </xs:complexType>
 
-    <!-- Terminal definition -->
     <xs:complexType name="TerminalType">
         <xs:sequence>
-            <xs:element name="merchantId" type="xs:IDREF"/>
-            <xs:element name="location" type="xs:string"/>
-            <xs:element name="status">
-                <xs:simpleType>
-                    <xs:restriction base="xs:string">
-                        <xs:enumeration value="active"/>
-                        <xs:enumeration value="inactive"/>
-                    </xs:restriction>
-                </xs:simpleType>
-            </xs:element>
+            <xs:element name="merchantId" type="MerchantRefType"/>
+            <xs:element name="type"       type="TerminalTypeValue"/>
+            <xs:element name="location"   type="NonEmptyText"/>
+            <xs:element name="status"     type="TerminalStatusType"/>
         </xs:sequence>
-        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="id" type="TerminalIdType" use="required"/>
     </xs:complexType>
 
-    <!-- Transaction definition -->
+    <xs:complexType name="AmountType">
+        <xs:simpleContent>
+            <xs:extension base="PositiveAmountType">
+                <xs:attribute name="currency" type="CurrencyType" use="required"/>
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
+
     <xs:complexType name="TransactionType">
         <xs:sequence>
-            <xs:element name="customerId" type="xs:IDREF"/>
-            <xs:element name="merchantId" type="xs:IDREF"/>
-            <xs:element name="terminalId" type="xs:IDREF"/>
-
-            <xs:element name="amount">
-                <xs:complexType>
-                    <xs:simpleContent>
-                        <xs:extension base="xs:decimal">
-                            <xs:attribute name="currency"
-                                          type="xs:string"
-                                          use="required"/>
-                        </xs:extension>
-                    </xs:simpleContent>
-                </xs:complexType>
-            </xs:element>
-
-            <xs:element name="date" type="xs:date"/>
-
-            <xs:element name="status">
-                <xs:simpleType>
-                    <xs:restriction base="xs:string">
-                        <xs:enumeration value="approved"/>
-                        <xs:enumeration value="declined"/>
-                        <xs:enumeration value="pending"/>
-                    </xs:restriction>
-                </xs:simpleType>
-            </xs:element>
+            <xs:element name="customerId"      type="CustomerRefType"/>
+            <xs:element name="merchantId"      type="MerchantRefType"/>
+            <xs:element name="channel"         type="ChannelType"/>
+            <xs:element name="paymentMethod"   type="PaymentMethodType"/>
+            <xs:element name="transactionType" type="TransactionTypeValue"/>
+            <xs:element name="terminalId"      type="TerminalRefType" minOccurs="0"/>
+            <xs:element name="amount"          type="AmountType"/>
+            <xs:element name="date"            type="xs:date"/>
+            <xs:element name="status"          type="TransactionStatusType"/>
+            <xs:element name="errorCode"       type="ErrorCodeType" minOccurs="0"/>
         </xs:sequence>
-
-        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="id" type="TransactionIdType" use="required"/>
     </xs:complexType>
 
-    <!-- Error definition -->
     <xs:complexType name="ErrorType">
         <xs:sequence>
-            <xs:element name="description" type="xs:string"/>
-
-            <xs:element name="severity">
-                <xs:simpleType>
-                    <xs:restriction base="xs:string">
-                        <xs:enumeration value="low"/>
-                        <xs:enumeration value="medium"/>
-                        <xs:enumeration value="high"/>
-                    </xs:restriction>
-                </xs:simpleType>
-            </xs:element>
+            <xs:element name="description" type="NonEmptyText"/>
+            <xs:element name="severity"    type="SeverityType"/>
         </xs:sequence>
-
-        <xs:attribute name="code" type="xs:string" use="required"/>
+        <xs:attribute name="code" type="ErrorCodeType" use="required"/>
     </xs:complexType>
 
-    <!-- Root element -->
+    <!-- ================= ROOT ELEMENT ================= -->
+
     <xs:element name="paymentSystem">
         <xs:complexType>
             <xs:sequence>
-
                 <xs:element name="customers">
-                    <xs:complexType>
-                        <xs:sequence>
-                            <xs:element name="customer"
-                                        type="CustomerType"
-                                        maxOccurs="unbounded"/>
-                        </xs:sequence>
-                    </xs:complexType>
+                    <xs:complexType><xs:sequence>
+                        <xs:element name="customer" type="CustomerType" maxOccurs="unbounded"/>
+                    </xs:sequence></xs:complexType>
                 </xs:element>
-
                 <xs:element name="merchants">
-                    <xs:complexType>
-                        <xs:sequence>
-                            <xs:element name="merchant"
-                                        type="MerchantType"
-                                        maxOccurs="unbounded"/>
-                        </xs:sequence>
-                    </xs:complexType>
+                    <xs:complexType><xs:sequence>
+                        <xs:element name="merchant" type="MerchantType" maxOccurs="unbounded"/>
+                    </xs:sequence></xs:complexType>
                 </xs:element>
-
                 <xs:element name="terminals">
-                    <xs:complexType>
-                        <xs:sequence>
-                            <xs:element name="terminal"
-                                        type="TerminalType"
-                                        maxOccurs="unbounded"/>
-                        </xs:sequence>
-                    </xs:complexType>
+                    <xs:complexType><xs:sequence>
+                        <xs:element name="terminal" type="TerminalType" maxOccurs="unbounded"/>
+                    </xs:sequence></xs:complexType>
                 </xs:element>
-
                 <xs:element name="transactions">
-                    <xs:complexType>
-                        <xs:sequence>
-                            <xs:element name="transaction"
-                                        type="TransactionType"
-                                        maxOccurs="unbounded"/>
-                        </xs:sequence>
-                    </xs:complexType>
+                    <xs:complexType><xs:sequence>
+                        <xs:element name="transaction" type="TransactionType" maxOccurs="unbounded"/>
+                    </xs:sequence></xs:complexType>
                 </xs:element>
-
                 <xs:element name="errorCodes">
-                    <xs:complexType>
-                        <xs:sequence>
-                            <xs:element name="error"
-                                        type="ErrorType"
-                                        maxOccurs="unbounded"/>
-                        </xs:sequence>
-                    </xs:complexType>
+                    <xs:complexType><xs:sequence>
+                        <xs:element name="error" type="ErrorType" maxOccurs="unbounded"/>
+                    </xs:sequence></xs:complexType>
                 </xs:element>
-
             </xs:sequence>
         </xs:complexType>
+
+        <!-- Integrity constraints -->
+        <xs:unique name="uniqueCustomerEmail">
+            <xs:selector xpath="customers/customer"/>
+            <xs:field xpath="email"/>
+        </xs:unique>
+
+        <xs:key name="errorCodeKey">
+            <xs:selector xpath="errorCodes/error"/>
+            <xs:field xpath="@code"/>
+        </xs:key>
+
+        <xs:keyref name="transactionErrorCodeRef" refer="errorCodeKey">
+            <xs:selector xpath="transactions/transaction"/>
+            <xs:field xpath="errorCode"/>
+        </xs:keyref>
     </xs:element>
 
 </xs:schema>

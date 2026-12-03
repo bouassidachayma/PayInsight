@@ -1,0 +1,33 @@
+# Copy this file to db.properties (same folder) and edit it. db.properties is ignored by git: never commit it.
+# Every setting can ALSO be given as an environment variable (PAYINSIGHT_ + NAME in capitals, dots become underscores),
+# e.g. PAYINSIGHT_TOKEN_SECRET. Environment variables win over this file.
+
+# --- MySQL ---------------------------------------------------------------------------------------------
+# For a MySQL server on another machine add  &sslMode=REQUIRED  to the url, and use the dedicated account
+# of database/create-app-user.sql.example instead of root.
+url=jdbc:mysql://localhost:3306/payinsight?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+user=root
+password=
+
+# --- Sessions (REST) -----------------------------------------------------------------------------------
+# Secret that signs the login tokens: 32+ random characters, kept private. Without it a random secret is
+# generated at each start (everybody is signed out when the server restarts).
+# token.secret=
+# Lifetime of a login token, in hours (default 8)
+# token.hours=8
+
+# --- Transport security --------------------------------------------------------------------------------
+# true = the REST API refuses requests that did not arrive over HTTPS (or X-Forwarded-Proto: https). Default false.
+# require.https=true
+# HTTPS for the standalone SOAP node (PKCS12 file made by scripts/make-certificate.sh)
+# tls.keystore=certs/server.p12
+# tls.password=
+
+# --- SOAP node -----------------------------------------------------------------------------------------
+# soap.host=0.0.0.0
+# soap.port=8086
+
+# --- Demonstration -------------------------------------------------------------------------------------
+# The simulated payment provider that answers customer payments from the mobile app (<= 500 TND approved,
+# above declined). Set to false and every customer payment stays "pending" until an administrator decides.
+# demo.provider=true

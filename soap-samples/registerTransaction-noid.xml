@@ -1,0 +1,21 @@
+<!-- Record a transaction WITHOUT an id: the server assigns the next free one (this is what the channel agents do).
+     The response contains the saved transaction, including its new id. -->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:pay="http://payinsight.com/payment">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <pay:registerTransaction>
+         <transaction>
+            <customerId>C002</customerId>
+            <merchantId>M003</merchantId>
+            <channel>POS</channel>
+            <paymentMethod>BANK_CARD</paymentMethod>
+            <transactionType>PURCHASE</transactionType>
+            <terminalId>T005</terminalId>
+            <amount>64.90</amount>
+            <currency>TND</currency>
+            <date>2026-12-02</date>
+            <status>approved</status>
+         </transaction>
+      </pay:registerTransaction>
+   </soapenv:Body>
+</soapenv:Envelope>

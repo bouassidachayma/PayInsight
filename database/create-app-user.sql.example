@@ -1,0 +1,12 @@
+-- Optional: a dedicated MySQL account with minimal rights, instead of "root".
+-- Needed when MySQL runs on another machine than the PayInsight server (distributed deployment).
+-- 1. Replace the password and the allowed address range, then run it as an administrator.
+-- 2. On the MySQL machine, allow network connections (my.cnf: bind-address = 0.0.0.0) and open port 3306
+--    to the PayInsight server only.
+CREATE USER 'payinsight'@'192.168.%' IDENTIFIED BY 'change-this-password';
+GRANT SELECT, INSERT, UPDATE, DELETE ON payinsight.* TO 'payinsight'@'192.168.%';
+FLUSH PRIVILEGES;
+-- Then, in db.properties on the PayInsight server:
+--   url=jdbc:mysql://<mysql-machine-ip>:3306/payinsight?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+--   user=payinsight
+--   password=change-this-password

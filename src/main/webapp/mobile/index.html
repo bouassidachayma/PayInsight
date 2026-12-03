@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12203f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>PayInsight Mobile</title>
+<style>
+  :root { --bg:#f2f4f9; --card:#fff; --text:#18202f; --muted:#69728a; --line:#e4e8f0; --primary:#2457d6; --navy:#12203f;
+          --ok:#1e8e5a; --bad:#d23b3b; --warn:#c98a0a; --ok-bg:#e4f5ec; --bad-bg:#fbe7e7; --warn-bg:#fdf3dc; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); font-size:16px;
+         display:flex; flex-direction:column; max-width:560px; margin:0 auto; }
+  header { background:var(--navy); color:#fff; padding:calc(12px + env(safe-area-inset-top)) 18px 12px; display:flex; align-items:center; justify-content:space-between; }
+  header h1 { margin:0; font-size:18px; }
+  #conn { font-size:12px; padding:3px 10px; border-radius:20px; background:#2b3a5e; }
+  #conn.up { background:var(--ok); } #conn.down { background:var(--bad); }
+  #banner { background:var(--warn-bg); color:#7a5300; padding:8px 16px; font-size:13px; display:none; }
+  main { flex:1; overflow-y:auto; padding:16px 16px 24px; }
+  nav { display:flex; background:#fff; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+  nav button { flex:1; background:none; border:none; padding:10px 0 8px; font-size:11px; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; min-height:56px; }
+  nav button .ico { font-size:21px; line-height:1; }
+  nav button.active { color:var(--primary); font-weight:600; }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(20,30,60,.07); }
+  .hero { background:linear-gradient(135deg,#1b3a85,#2457d6); color:#fff; }
+  .hero .label { opacity:.8; font-size:13px; } .hero .big { font-size:32px; font-weight:700; margin:4px 0 10px; }
+  .hero .row { display:flex; gap:18px; font-size:13px; } .hero .row b { display:block; font-size:18px; }
+  h2 { font-size:15px; margin:4px 0 10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.4px; }
+  .tx { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); min-height:56px; cursor:pointer; }
+  .tx:last-child { border-bottom:none; }
+  .tx .logo { width:40px; height:40px; border-radius:12px; background:#e8eefc; color:var(--primary); display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
+  .tx .mid { flex:1; min-width:0; } .tx .mid b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tx .mid small { color:var(--muted); }
+  .tx .amt { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; } .tx .amt small { display:block; margin-top:2px; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600; }
+  .b-approved { background:var(--ok-bg); color:var(--ok); } .b-declined { background:var(--bad-bg); color:var(--bad); } .b-pending { background:var(--warn-bg); color:var(--warn); }
+  label { display:block; font-size:13px; color:var(--muted); margin:14px 0 5px; }
+  input, select { width:100%; font:inherit; padding:13px 12px; border:1px solid #cfd5e3; border-radius:12px; background:#fff; min-height:48px; }
+  input.amount { font-size:28px; font-weight:700; text-align:center; }
+  .btn { width:100%; font:inherit; font-weight:600; padding:14px; border-radius:12px; border:none; background:var(--primary); color:#fff; margin-top:18px; min-height:50px; }
+  .btn:disabled { background:#aab4cc; } .btn.ghost { background:#fff; color:var(--primary); border:1px solid var(--primary); }
+  .btn.danger { background:#fff; color:var(--bad); border:1px solid var(--bad); }
+  .chips { display:flex; gap:8px; margin-bottom:12px; overflow-x:auto; }
+  .chip { border:1px solid #cfd5e3; background:#fff; border-radius:20px; padding:8px 16px; font-size:14px; white-space:nowrap; min-height:40px; }
+  .chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .errors { background:var(--bad-bg); color:var(--bad); border-radius:12px; padding:12px 14px; margin-top:14px; font-size:14px; }
+  .errors ul { margin:6px 0 0 18px; padding:0; }
+  .receipt { text-align:center; } .receipt .tick { width:64px; height:64px; border-radius:50%; margin:6px auto 10px; display:flex; align-items:center; justify-content:center; font-size:32px; color:#fff; }
+  .receipt dl { text-align:left; margin:16px 0 0; } .receipt dt { color:var(--muted); font-size:12px; margin-top:10px; } .receipt dd { margin:2px 0 0; font-weight:600; }
+  .empty { color:var(--muted); text-align:center; padding:26px 8px; }
+  .note { color:var(--muted); font-size:12px; margin-top:12px; line-height:1.45; }
+  dialog { border:none; border-radius:18px 18px 0 0; padding:0; width:100%; max-width:560px; margin:auto auto 0; }
+  dialog::backdrop { background:rgba(10,18,40,.5); } dialog > div { padding:20px 20px calc(20px + env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+
+<header><h1>PayInsight</h1><span id="conn">…</span></header>
+<div id="banner"></div>
+<main id="view"></main>
+<nav id="nav"></nav>
+<dialog id="sheet"><div id="sheetBody"></div></dialog>
+
+<script>
+"use strict";
+
+/* ---------------------------------------------------------------- basics */
+const API = "../api";                       // same server as this page: no cross-origin configuration needed
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const badge = s => '<span class="badge b-' + esc(s) + '">' + esc(s) + "</span>";
+
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
+  del: k => { try { localStorage.removeItem(k); } catch (e) { /* private mode */ } },
+  wipe: () => { try { Object.keys(localStorage).filter(k => k.startsWith("pi.")).forEach(k => localStorage.removeItem(k)); } catch (e) { /* private mode */ } }
+};
+
+/* ---------------------------------------------------------------- session */
+// The signed token is sent with every request. It expires on the server side too (8 h by default).
+const SESSION_KEY = "pi.session";
+function loadSession() {
+  try { const s = JSON.parse(store.get(SESSION_KEY) || "null"); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; }
+}
+const state = { tab: "home", session: loadSession(), me: null, merchants: [], errorCodes: [], txs: [], offline: false, filter: "all", receipt: null };
+
+function endSession() {
+  store.wipe();                              // no payment data stays on a phone after sign-out
+  state.session = null; state.me = null; state.txs = []; state.merchants = []; state.errorCodes = []; state.receipt = null;
+}
+
+const isLocalhost = () => ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const secureEnough = () => window.isSecureContext === true;   // HTTPS or localhost
+
+class ApiError extends Error {
+  constructor(status, body) { super(body && body.message ? body.message : "Request failed (" + status + ")"); this.status = status; this.details = (body && body.details) || []; }
+}
+
+async function api(method, path, body) {
+  const options = { method, headers: { "Accept": "application/json" } };
+  if (state.session) options.headers["Authorization"] = "Bearer " + state.session.token;
+  if (body !== undefined) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
+  let response;
+  try { response = await fetch(API + path, options); } catch (e) { setOnline(false); throw new ApiError(0, { message: "No connection to the PayInsight server." }); }
+  setOnline(true);
+  let data = null;
+  try { data = await response.json(); } catch (e) { /* empty body */ }
+  if (response.status === 401 && path !== "/auth/login") {
+    endSession();
+    throw new ApiError(401, { message: "Your session has expired. Please sign in again." });
+  }
+  if (!response.ok) throw new ApiError(response.status, data);
+  return data;
+}
+
+function setOnline(up) {
+  state.offline = !up;
+  $("#conn").textContent = up ? "online" : "offline";
+  $("#conn").className = up ? "up" : "down";
+  $("#banner").style.display = up ? "none" : "block";
+  $("#banner").textContent = "Offline – showing the last data saved on this phone. Payments need a connection.";
+}
+
+/* ----------------------------------------------------------------- data */
+const cid = () => state.session && state.session.customerId;
+
+async function loadReference() {
+  const key = "pi.ref." + cid();
+  try {
+    [state.merchants, state.errorCodes] = await Promise.all([api("GET", "/merchants"), api("GET", "/error-codes")]);
+    store.set(key, JSON.stringify({ m: state.merchants, e: state.errorCodes }));
+  } catch (e) {
+    const saved = e.status === 0 ? store.get(key) : null;
+    if (!saved) throw e;
+    const r = JSON.parse(saved); state.merchants = r.m; state.errorCodes = r.e;
+  }
+}
+
+async function loadMe() {
+  const key = "pi.me." + cid();
+  try { state.me = await api("GET", "/me"); store.set(key, JSON.stringify(state.me)); }
+  catch (e) { const saved = e.status === 0 ? store.get(key) : null; if (!saved) throw e; state.me = JSON.parse(saved); }
+}
+
+async function loadTransactions() {
+  const key = "pi.tx." + cid();
+  try {
+    state.txs = await api("GET", "/me/transactions");
+    store.set(key, JSON.stringify(state.txs));
+  } catch (e) {
+    if (e.status !== 0) throw e;
+    const saved = store.get(key);
+    state.txs = saved ? JSON.parse(saved) : [];
+  }
+}
+
+const merchantName = id => { const m = state.merchants.find(x => x.id === id); return m ? m.name : id; };
+
+/* ------------------------------------------------------------ navigation */
+const TABS = [["home", "⌂", "Home"], ["pay", "＋", "Pay"], ["history", "☰", "History"], ["profile", "☺", "Profile"]];
+
+function renderNav() {
+  $("#nav").style.display = state.session ? "flex" : "none";
+  $("#nav").innerHTML = TABS.map(([id, ico, label]) =>
+    '<button data-tab="' + id + '" class="' + (state.tab === id ? "active" : "") + '"><span class="ico">' + ico + "</span>" + label + "</button>").join("");
+  document.querySelectorAll("#nav button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; state.receipt = null; show(); });
+}
+
+async function show() {
+  renderNav();
+  if (!state.session) return renderLogin();
+  try {
+    if (!state.merchants.length) await loadReference();
+    if (!state.me) await loadMe();
+    if (state.tab === "pay") return renderPay();
+    if (state.tab === "profile") return renderProfile();
+    await loadTransactions();
+    state.tab === "history" ? renderHistory() : renderHome();
+  } catch (e) {
+    if (e.status === 401) { renderNav(); return renderLogin(e.message); }
+    $("#view").innerHTML = '<div class="card empty">' + esc(e.message) + '<button class="btn ghost" id="retry">Try again</button></div>';
+    $("#retry").onclick = show;
+  }
+}
+
+/* --------------------------------------------------------------- screens */
+function renderLogin(message) {
+  renderNav();
+  const warning = !secureEnough() && !isLocalhost()
+    ? '<div class="errors" style="margin:0 0 14px"><strong>Not a secure connection (HTTP).</strong> Your password and payments can be read on this network. Only continue on a network you trust, or open the https:// address.</div>' : "";
+  $("#view").innerHTML = '<form class="card" id="loginForm" autocomplete="on">' + warning + "<h2>Sign in</h2>" +
+    '<label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false">' +
+    '<label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">' +
+    '<div id="loginError">' + (message ? '<div class="errors">' + esc(message) + "</div>" : "") + "</div>" +
+    '<button class="btn" id="go" type="submit">Sign in</button>' +
+    '<p class="note">Your account is created by PayInsight. If you cannot sign in, contact the administrator.</p></form>';
+  $("#loginForm").onsubmit = async ev => {
+    ev.preventDefault();
+    $("#go").disabled = true;
+    try {
+      const r = await api("POST", "/auth/login", { username: $("#user").value.trim(), password: $("#pass").value });
+      if (r.role !== "CUSTOMER" || !r.customerId) throw new ApiError(0, { message: "This app is for customers." });
+      state.session = { token: r.token, exp: Date.now() + r.expiresIn * 1000, name: r.name, customerId: r.customerId };
+      store.set(SESSION_KEY, JSON.stringify(state.session));
+      state.tab = "home";
+      show();
+    } catch (e) {
+      $("#go").disabled = false;
+      $("#loginError").innerHTML = '<div class="errors">' + esc(e.status === 401 ? "Wrong username or password." : e.message) + "</div>";
+    }
+  };
+}
+
+function txRow(t) {
+  const sign = t.status === "declined" ? "" : "−";
+  return '<div class="tx" data-id="' + esc(t.id) + '"><div class="logo">' + esc(merchantName(t.merchantId).slice(0, 1).toUpperCase()) + '</div>' +
+    '<div class="mid"><b>' + esc(merchantName(t.merchantId)) + '</b><small>' + esc(t.date) + " · " + esc(t.channel) + '</small></div>' +
+    '<div class="amt">' + sign + money(t.amount) + '<small>' + badge(t.status) + "</small></div></div>";
+}
+function bindRows(list) {
+  document.querySelectorAll(".tx").forEach(r => r.onclick = () => openDetail(list.find(t => t.id === r.dataset.id)));
+}
+
+function renderHome() {
+  const approved = state.txs.filter(t => t.status === "approved");
+  const pending = state.txs.filter(t => t.status === "pending").length;
+  const declined = state.txs.filter(t => t.status === "declined").length;
+  const total = approved.reduce((a, t) => a + Number(t.amount), 0);
+  const recent = state.txs.slice(0, 5);
+  $("#view").innerHTML =
+    '<div class="card hero"><div class="label">Hello, ' + esc(state.me.name.split(" ")[0]) + '</div><div class="big">' + money(total) + ' TND</div>' +
+    '<div class="label">approved total</div><div class="row" style="margin-top:12px"><div><b>' + approved.length + '</b>approved</div><div><b>' + pending + '</b>pending</div><div><b>' + declined + '</b>declined</div></div></div>' +
+    '<div class="card"><h2>Recent transactions</h2>' + (recent.length ? recent.map(txRow).join("") : '<div class="empty">No transaction yet.</div>') + "</div>" +
+    '<button class="btn" id="goPay">Make a payment</button>';
+  bindRows(state.txs);
+  $("#goPay").onclick = () => { state.tab = "pay"; show(); };
+}
+
+function renderHistory() {
+  const list = state.filter === "all" ? state.txs : state.txs.filter(t => t.status === state.filter);
+  $("#view").innerHTML = '<div class="chips">' + ["all", "approved", "pending", "declined"].map(f =>
+    '<button class="chip ' + (state.filter === f ? "active" : "") + '" data-f="' + f + '">' + f[0].toUpperCase() + f.slice(1) + "</button>").join("") + "</div>" +
+    '<div class="card">' + (list.length ? list.map(txRow).join("") : '<div class="empty">Nothing to show.</div>') + "</div>";
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => { state.filter = c.dataset.f; renderHistory(); });
+  bindRows(list);
+}
+
+function renderPay() {
+  if (state.receipt) return renderReceipt();
+  $("#view").innerHTML = '<div class="card"><h2>New payment</h2>' +
+    '<label for="merchant">Merchant</label><select id="merchant">' + state.merchants.map(m => '<option value="' + esc(m.id) + '">' + esc(m.name) + " – " + esc(m.category) + "</option>").join("") + "</select>" +
+    '<label for="amount">Amount (TND)</label><input class="amount" id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off">' +
+    '<label for="wallet">Paid with</label><input id="wallet" value="Digital wallet" disabled>' +
+    '<div id="payErrors"></div><button class="btn" id="submit"' + (state.offline ? " disabled" : "") + ">" + (state.offline ? "Connection needed" : "Pay") + "</button>" +
+    '<p class="note">The result of the payment comes from the payment provider, not from this app. PayInsight records and monitors payments; it does not move money.</p></div>';
+  $("#submit").onclick = submitPayment;
+}
+
+async function submitPayment() {
+  const amount = $("#amount").value.trim().replace(",", ".");
+  // The customer sends ONLY the merchant and the amount. The server sets channel, method, date and the outcome.
+  const body = { merchantId: $("#merchant").value, amount: amount === "" ? null : amount };
+  $("#submit").disabled = true;
+  try {
+    state.receipt = await api("POST", "/me/payments", body);
+    renderReceipt();
+  } catch (e) {
+    if (e.status === 401) { renderNav(); return renderLogin(e.message); }
+    const list = e.details && e.details.length ? e.details : [e.message];
+    $("#payErrors").innerHTML = '<div class="errors"><strong>The payment was not recorded</strong><ul>' + list.map(d => "<li>" + esc(d) + "</li>").join("") + "</ul></div>";
+    $("#submit").disabled = false;
+  }
+}
+
+function renderReceipt() {
+  const t = state.receipt;
+  const colour = t.status === "approved" ? "var(--ok)" : t.status === "pending" ? "var(--warn)" : "var(--bad)";
+  const mark = t.status === "approved" ? "✓" : t.status === "pending" ? "…" : "✕";
+  const reason = t.errorCode ? (state.errorCodes.find(e => e.code === t.errorCode) || {}) : null;
+  $("#view").innerHTML = '<div class="card receipt"><div class="tick" style="background:' + colour + '">' + mark + "</div>" +
+    "<h2 style='margin:0'>" + (t.status === "declined" ? "Payment declined" : t.status === "pending" ? "Payment pending" : "Payment recorded") + "</h2>" +
+    '<div style="font-size:30px;font-weight:700;margin:8px 0">' + money(t.amount) + " TND</div>" + badge(t.status) +
+    "<dl><dt>Merchant</dt><dd>" + esc(merchantName(t.merchantId)) + "</dd><dt>Reference</dt><dd>" + esc(t.id) + "</dd><dt>Date</dt><dd>" + esc(t.date) + "</dd>" +
+    (t.errorCode ? "<dt>Reason</dt><dd>" + esc(t.errorCode + (reason && reason.description ? " – " + reason.description : "")) + "</dd>" : "") + "</dl>" +
+    '<button class="btn" id="done">Done</button></div>';
+  $("#done").onclick = () => { state.receipt = null; state.tab = "home"; show(); };
+}
+
+function openDetail(t) {
+  if (!t) return;
+  const reason = t.errorCode ? (state.errorCodes.find(e => e.code === t.errorCode) || {}) : null;
+  const row = (label, value) => "<dt style='color:var(--muted);font-size:12px'>" + label + "</dt><dd style='margin:2px 0 10px'>" + esc(value) + "</dd>";
+  $("#sheetBody").innerHTML = "<h2 style='margin-top:0'>" + esc(t.id) + "</h2><div style='font-size:28px;font-weight:700'>" + money(t.amount) + " " + esc(t.currency) + "</div>" + badge(t.status) +
+    "<dl style='margin:14px 0 0'>" + row("Merchant", merchantName(t.merchantId)) + row("Channel · method", t.channel + " · " + t.paymentMethod) + row("Date", t.date) +
+    (t.terminalId ? row("Terminal", t.terminalId) : "") + (reason ? row("Reason", t.errorCode + " – " + (reason.description || "")) : "") +
+    "</dl><button class='btn ghost' id='closeSheet'>Close</button>";
+  $("#closeSheet").onclick = () => $("#sheet").close();
+  $("#sheet").showModal();
+}
+
+function renderProfile() {
+  const c = state.me;
+  const sw = "serviceWorker" in navigator;
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const line = (ok, text) => "<div style='padding:6px 0'>" + (ok ? "<span style='color:var(--ok)'>✓</span> " : "<span style='color:var(--bad)'>✗</span> ") + esc(text) + "</div>";
+  $("#view").innerHTML = '<div class="card"><h2>Profile</h2><b>' + esc(c.name) + '</b><br><small style="color:var(--muted)">' + esc(c.id) + " · " + esc(c.email) + " · " + esc(c.country) + "</small>" +
+    '<button class="btn ghost" id="signout">Sign out</button></div>' +
+    '<div class="card"><h2>This device</h2><div id="diag">' +
+      line(secureEnough(), secureEnough() ? "Secure connection (HTTPS or localhost)" : "Connection is not secure") +
+      line(secureEnough() && sw, secureEnough() && sw ? "Offline mode and installation available" : "Offline mode and installation unavailable") +
+      line(standalone, standalone ? "Running as an installed app" : "Running in the browser") + "</div>" +
+    (secureEnough() ? "" : '<p class="note">Browsers only allow installing an app and keeping it offline over HTTPS or on “localhost”. Open the https:// address, or see docs/SECURITE-ET-HTTPS.md.</p>') +
+    '<div id="connInfo" style="margin-top:10px">Server: ' + esc(location.host) + '</div><button class="btn ghost" id="check">Test connection</button></div>' +
+    '<div class="card"><h2>About</h2>PayInsight Mobile 2.0<p class="note">Your session ends automatically after a few hours. On sign-out, the data saved on this phone is erased.</p></div>';
+  $("#signout").onclick = () => { endSession(); show(); };
+  $("#check").onclick = async () => {
+    try { await api("GET", "/me"); $("#connInfo").textContent = "Server reachable ✓ (" + location.host + ")"; }
+    catch (e) { $("#connInfo").textContent = "Server unreachable ✗ " + e.message; }
+  };
+}
+
+/* --------------------------------------------------------------- startup */
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("sw.js").catch(() => { /* the app works without it */ });
+}
+show();
+</script>
+</body>
+</html>
